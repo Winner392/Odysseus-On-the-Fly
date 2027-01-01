@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --ody-bg: #f8fafc;
+  --ody-surface: #ffffff;
+  --ody-surface-muted: #f1f5f9;
+  --ody-border: #e2e8f0;
+  --ody-fg: #0f172a;
+  --ody-fg-muted: #475569;
+  --ody-accent: #2563eb;
+  --ody-accent-hover: #1d4ed8;
+  --ody-accent-fg: #ffffff;
+  --ody-accent-soft: rgba(37, 99, 235, 0.1);
+  --ody-ui-scale: 1;
+}
+
+.dark {
+  --ody-bg: #0b0f17;
+  --ody-surface: #0f1522;
+  --ody-surface-muted: #182133;
+  --ody-border: #1e293b;
+  --ody-fg: #f8fafc;
+  --ody-fg-muted: #94a3b8;
+  --ody-accent: #3b82f6;
+  --ody-accent-hover: #2563eb;
+  --ody-accent-fg: #ffffff;
+  --ody-accent-soft: rgba(59, 130, 246, 0.15);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: calc(16px * var(--ody-ui-scale));
+    scroll-behavior: smooth;
+    background-color: var(--ody-bg);
+    color: var(--ody-fg);
+  }
+
+  body {
+    background-color: var(--ody-bg);
+    color: var(--ody-fg);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  .dark body {
+    letter-spacing: 0.005em;
+  }
+
+  code, pre, .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Odysseus semantic surface helpers synchronized with PC theme or local override */
+.ody-canvas {
+  background-color: var(--ody-bg);
+  color: var(--ody-fg);
+}
+
+.ody-surface {
+  background-color: var(--ody-surface);
+  border-color: var(--ody-border);
+  color: var(--ody-fg);
+}
+
+.ody-surface-muted {
+  background-color: var(--ody-surface-muted);
+  border-color: var(--ody-border);
+}
+
+.ody-border {
+  border-color: var(--ody-border);
+}
+
+.ody-text-muted {
+  color: var(--ody-fg-muted);
+}
+
+.ody-accent-bg {
+  background-color: var(--ody-accent);
+  color: var(--ody-accent-fg);
+}
+
+.ody-accent-bg:hover {
+  background-color: var(--ody-accent-hover);
+}
+
+.ody-accent-text {
+  color: var(--ody-accent);
+}
+
+.ody-accent-soft {
+  background-color: var(--ody-accent-soft);
+  color: var(--ody-accent);
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.28);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.48);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,169 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAuthorizedOwner() {
+      return isSignedIn()
+        && request.auth.token.email_verified == true
+        && request.auth.token.email == 'tarfbloxxer@gmail.com';
+    }
+
+    function isValidOwnerProfile(data) {
+      return data.keys().hasAll(['uid', 'email', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'createdAt', 'updatedAt'])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.email is string
+        && data.email.size() >= 3
+        && data.email.size() <= 254
+        && data.email == request.auth.token.email
+        && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 120))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOwnerSettings(data) {
+      return data.keys().hasAll([
+          'uid',
+          'activeProfileId',
+          'profiles',
+          'appearance',
+          'modelRefreshPrefs',
+          'bridgePrefs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid',
+          'activeProfileId',
+          'profiles',
+          'appearance',
+          'modelRefreshPrefs',
+          'bridgePrefs',
+          'createdAt',
+          'updatedAt'
+        ])
+        && data.uid is string
+        && isValidId(data.uid)
+        && data.uid == request.auth.uid
+        && data.activeProfileId is string
+        && data.activeProfileId.size() >= 1
+        && data.activeProfileId.size() <= 128
+        && data.profiles is list
+        && data.profiles.size() <= 10
+        && (data.profiles.size() == 0 || data.profiles[0] is map)
+        && data.appearance is map
+        && data.appearance.keys().hasAll(['mode', 'override'])
+        && data.appearance.keys().hasOnly(['mode', 'override'])
+        && data.appearance.mode is string
+        && data.appearance.mode in ['mirror_pc', 'local_override']
+        && data.appearance.override is map
+        && data.modelRefreshPrefs is map
+        && data.modelRefreshPrefs.keys().hasAll(['enabled', 'autoApplyDefaults', 'intervalHours'])
+        && data.modelRefreshPrefs.keys().hasOnly(['enabled', 'autoApplyDefaults', 'intervalHours'])
+        && data.modelRefreshPrefs.enabled is bool
+        && data.modelRefreshPrefs.autoApplyDefaults is bool
+        && data.modelRefreshPrefs.intervalHours is number
+        && data.modelRefreshPrefs.intervalHours >= 0
+        && data.modelRefreshPrefs.intervalHours <= 720
+        && data.bridgePrefs is map
+        && data.bridgePrefs.keys().hasAll(['deviceName', 'mcpEnabled', 'commandTimeoutSec', 'defaultPolicyOnGrant'])
+        && data.bridgePrefs.keys().hasOnly(['deviceName', 'mcpEnabled', 'commandTimeoutSec', 'defaultPolicyOnGrant'])
+        && data.bridgePrefs.deviceName is string
+        && data.bridgePrefs.deviceName.size() <= 64
+        && data.bridgePrefs.mcpEnabled is bool
+        && data.bridgePrefs.commandTimeoutSec is number
+        && data.bridgePrefs.commandTimeoutSec >= 5
+        && data.bridgePrefs.commandTimeoutSec <= 60
+        && data.bridgePrefs.defaultPolicyOnGrant is string
+        && data.bridgePrefs.defaultPolicyOnGrant in ['deny', 'ask', 'allow']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /ownerProfiles/{userId} {
+      allow get: if isAuthorizedOwner()
+        && isValidId(userId)
+        && userId == request.auth.uid;
+
+      allow list: if false;
+
+      allow create: if isAuthorizedOwner()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidOwnerProfile(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAuthorizedOwner()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidOwnerProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().email == existing().email
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['updatedAt'])
+        );
+
+      allow delete: if false;
+    }
+
+    match /ownerSettings/{userId} {
+      allow get: if isAuthorizedOwner()
+        && isValidId(userId)
+        && userId == request.auth.uid;
+
+      allow list: if false;
+
+      allow create: if isAuthorizedOwner()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidOwnerSettings(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isAuthorizedOwner()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidOwnerSettings(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'activeProfileId',
+          'profiles',
+          'appearance',
+          'modelRefreshPrefs',
+          'bridgePrefs',
+          'updatedAt'
+        ]);
+
+      allow delete: if false;
+    }
+  }
+}

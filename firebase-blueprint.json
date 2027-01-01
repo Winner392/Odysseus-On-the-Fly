@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "OwnerProfile": {
+      "title": "OwnerProfile",
+      "description": "Private profile and session audit record strictly scoped to the authorized app owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Verified owner email address.",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "description": "Owner display name from Google account.",
+          "maxLength": 120
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the owner profile was first created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the owner last signed in."
+        }
+      },
+      "required": ["uid", "email", "createdAt", "updatedAt"]
+    },
+    "OwnerSettings": {
+      "title": "OwnerSettings",
+      "description": "Private cross-device workspace settings for the authorized owner. Contains strictly non-secret PC profiles, appearance overrides, and service schedules (never API tokens or device secrets).",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Authentication UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "activeProfileId": {
+          "type": "string",
+          "description": "Selected Odysseus PC profile ID.",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "profiles": {
+          "type": "array",
+          "description": "Bounded list (max 10) of non-secret Odysseus PC connection profiles including optional LAN-to-HTTPS-tunnel failover URLs."
+        },
+        "appearance": {
+          "type": "object",
+          "description": "Appearance sync mode (mirror_pc or local_override) and visual preset override."
+        },
+        "modelRefreshPrefs": {
+          "type": "object",
+          "description": "Background free-model refresh toggle, auto-apply preference, and interval hours."
+        },
+        "bridgePrefs": {
+          "type": "object",
+          "description": "Non-secret Phone Bridge preferences (deviceName, mcpEnabled, commandTimeoutSec, defaultPolicyOnGrant)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when settings were first synced."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest settings update."
+        }
+      },
+      "required": [
+        "uid",
+        "activeProfileId",
+        "profiles",
+        "appearance",
+        "modelRefreshPrefs",
+        "bridgePrefs",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/ownerProfiles/{userId}": {
+      "schema": {
+        "$ref": "#/entities/OwnerProfile"
+      },
+      "description": "Single-owner private profile documents locked exclusively to the verified owner email and UID."
+    },
+    "/ownerSettings/{userId}": {
+      "schema": {
+        "$ref": "#/entities/OwnerSettings"
+      },
+      "description": "Single-owner cross-device non-secret workspace profiles, appearance, and schedule preferences."
+    }
+  }
+}
